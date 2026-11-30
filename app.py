@@ -200,9 +200,10 @@ for r in stock.get("history", []):
     p = r["payload"]
     actual = stock["actual"].get(r["period"])
     diff = "" if not actual else f" · 預估差 {fmt(r['eps'] - actual[0])}"
-    with st.expander(f"{r['period']} · {fmt(r['eps'])} 元 · {r['saved'].replace('T', ' ')[:19]}{diff}"):
+    saved = datetime.fromisoformat(r["saved"].replace("Z", "+00:00")).astimezone(core.TAIPEI)
+    with st.expander(f"{r['period']} · {fmt(r['eps'])} 元 · {saved:%Y-%m-%d %H:%M}{diff}"):
         st.write(f"營收 {fmt(core.to_yi(p['rev']))} 億，營業利益率 {fmt(None if p['op'] is None else p['op'] * 100)}%，"
-                 f"稅後／營業 {fmt(p['ratio'], 3)}，稅後淨利率 {fmt(p['net'] * 100)}%，股本 {fmt(p['cap'])} 百萬元。")
+                 f"稅後／營業 {fmt(p['ratio'], 3)}，稅後淨利率 {fmt(None if p.get('net') is None else p['net'] * 100)}%，股本 {fmt(p['cap'])} 百萬元。")
         st.write("、".join(f"{m['period']} {fmt(core.to_yi(m['revenue']))} 億（{m['source']}）" for m in p["months"]))
         if p.get("note"):
             st.write(p["note"])
